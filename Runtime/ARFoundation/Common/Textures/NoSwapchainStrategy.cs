@@ -44,8 +44,10 @@ namespace UnityEngine.XR.ARFoundation
                     newInfos[i] = m_UpdatableTextures[i];
                 }
 
-                // If we are downsizing, dispose infos that aren't copied to the new array
-                for (var i = newInfos.Length; i < numInfosToCopy; ++i)
+                // If we are downsizing, dispose infos that aren't copied to the new array.
+                // FDT patch: the upstream loop ran from newInfos.Length to numInfosToCopy, which is never larger, so a
+                // shrinking descriptor list leaked every dropped external texture.
+                for (var i = numInfosToCopy; i < m_UpdatableTextures.Length; ++i)
                 {
                     m_UpdatableTextures[i].Dispose();
                 }
