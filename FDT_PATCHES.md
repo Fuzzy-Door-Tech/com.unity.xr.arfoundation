@@ -5,7 +5,7 @@ Authored by GPT-6 at the request of @genereddick.
 
 # FDT AR Foundation patches
 
-This fork starts from the upstream `6.6.2` tag, commit `4f9da2a631b9f868b676a9cf9fa6edf09de7608b`, in the public Unity package mirror. The package version is `6.6.2-fdt.4`. Keep the upstream license and copyright notices.
+This fork starts from the upstream `6.6.2` tag, commit `4f9da2a631b9f868b676a9cf9fa6edf09de7608b`, in the public Unity package mirror. The package version is `6.6.2-fdt.5`. Keep the upstream license and copyright notices.
 
 ## Persistent XR Simulation sessions
 
@@ -63,3 +63,11 @@ The manager and spawner can retain a destroyed trackable while the provider cont
 The manager now replaces a destroyed cached instance and clears its pending-add record. The spawner retires the exact stale registration before recreating the component under the provider ID. Live instances keep the existing update path. This adds liveness checks and reuses the existing creation path; it adds no timer, collection, delegate, or allocation on healthy updates. Recreating an externally destroyed object necessarily uses the existing GameObject and component allocation path.
 
 Run FdtTrackableRemovalTests in PlayMode. The synthetic provider reproduces the old exception after destroying a never-active probe, then verifies a live replacement, its applied pose, one spawner registration, and subsequent provider removal. The fixture also covers an externally destroyed active probe. The regression reproduces the reported call chain; the device report does not identify the trackable subtype, so ARKit device verification remains required.
+
+## Texture descriptor shrink in NoSwapchainStrategy
+
+`NoSwapchainStrategy` resizes its texture wrappers when a provider's descriptor count changes. On a shrink, upstream's dispose loop started at the new length and stopped at the copied count. The copied count is never larger than the new length, so the loop never ran and the dropped wrappers kept their external Unity textures. The ARKit occlusion and camera providers use this strategy, so every shrink, such as occlusion going from four textures to two, leaked the dropped textures. Upstream 6.7.0 has the same loop.
+
+The fix disposes the wrappers from the copied count to the old length. Copied wrappers are kept. It adds no allocation, collection or per-frame work.
+
+Run `FdtNoSwapchainStrategyTests` in PlayMode with a graphics device. It drives the strategy through descriptor counts 4, 2, 4 and 0, and checks that every dropped texture is destroyed once and every kept texture stays alive and keeps its identity. A Null graphics device ignores the test. The test does not measure native GPU memory or the ARKit provider's descriptor sequence on a device.

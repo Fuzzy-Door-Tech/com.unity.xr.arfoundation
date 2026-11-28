@@ -15,6 +15,12 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [6.6.2-fdt.5] - 2026-11-28
+
+### Fixed
+
+- FDT patch: destroy the external textures that `NoSwapchainStrategy` drops when a provider's texture descriptor list shrinks. Upstream skipped them, so each shrink, such as ARKit occlusion going from four textures to two, leaked the dropped Unity textures.
+
 ## [6.6.2-fdt.4] - 2026-11-16
 
 ### Fixed
