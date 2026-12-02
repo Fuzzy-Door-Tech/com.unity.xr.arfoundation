@@ -1,7 +1,7 @@
 {
   "name": "com.unity.xr.arfoundation",
   "displayName": "AR Foundation",
-  "version": "6.6.2-fdt.5",
+  "version": "6.7.1-fdt.1",
   "unity": "6000.0",
   "description": "AR Foundation enables you to create multi-platform augmented reality (AR) apps with Unity. To learn more about AR Foundation, click the Documentation link above.",
   "keywords": [
@@ -37,12 +37,12 @@
     }
   ],
   "_upm": {
-    "changelog": "### Fixed\n\n- FDT patch: recreate externally destroyed trackables on continuing provider updates."
+    "changelog": "### Fixed\n\n- FDT patches preserve persistent XR Simulation sessions and environment-probe and texture lifetimes. See FDT_PATCHES.md."
   },
   "upmCi": {
-    "footprint": "dcbddc5825172a9cd187d164ac1f08d3bae0d094"
+    "footprint": "9b144a252c0d2ce751b081fdc17d3357a69f7c67"
   },
-  "documentationUrl": "https://docs.unity3d.com/Packages/com.unity.xr.arfoundation@6.6/manual/index.html",
+  "documentationUrl": "https://docs.unity3d.com/Packages/com.unity.xr.arfoundation@6.7/manual/index.html",
   "repository": {
     "url": "https://github.com/Fuzzy-Door-Tech/com.unity.xr.arfoundation.git",
     "type": "git"
