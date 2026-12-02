@@ -5,7 +5,7 @@ Authored by GPT-6 at the request of @genereddick.
 
 # FDT AR Foundation patches
 
-This fork starts from the upstream `6.6.2` tag, commit `4f9da2a631b9f868b676a9cf9fa6edf09de7608b`, in the public Unity package mirror. The package version is `6.6.2-fdt.5`. Keep the upstream license and copyright notices.
+This fork starts from the upstream `6.7.1` tag, commit `611c919c5f1d61abb8d2859f49132d496693cb43`, in the public Unity package mirror. The package version is `6.7.1-fdt.1`. Keep the upstream license and copyright notices.
 
 ## Persistent XR Simulation sessions
 
@@ -66,7 +66,7 @@ Run FdtTrackableRemovalTests in PlayMode. The synthetic provider reproduces the 
 
 ## Texture descriptor shrink in NoSwapchainStrategy
 
-`NoSwapchainStrategy` resizes its texture wrappers when a provider's descriptor count changes. On a shrink, upstream's dispose loop started at the new length and stopped at the copied count. The copied count is never larger than the new length, so the loop never ran and the dropped wrappers kept their external Unity textures. The ARKit occlusion and camera providers use this strategy, so every shrink, such as occlusion going from four textures to two, leaked the dropped textures. Upstream 6.7.0 has the same loop.
+`NoSwapchainStrategy` resizes its texture wrappers when a provider's descriptor count changes. On a shrink, upstream's dispose loop started at the new length and stopped at the copied count. The copied count is never larger than the new length, so the loop never ran and the dropped wrappers kept their external Unity textures. The ARKit occlusion and camera providers use this strategy, so every shrink, such as occlusion going from four textures to two, leaked the dropped textures. Upstream 6.7.0 and 6.7.1 have the same loop.
 
 The fix disposes the wrappers from the copied count to the old length. Copied wrappers are kept. It adds no allocation, collection or per-frame work.
 

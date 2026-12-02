@@ -89,7 +89,10 @@ namespace UnityEngine.XR.ARFoundation.Tests
             var replacement = _manager.trackables[ProbeId];
             Assert.That(replacement != null, Is.True);
             Assert.That(replacement, Is.Not.SameAs(probe));
-            Assert.That(replacement.transform.position, Is.EqualTo(new Vector3(1, 2, 3)));
+            // Provider poses are session-relative; the XR origin can offset the world transform.
+            var origin = _root.GetComponent<XROrigin>();
+            Assert.That(replacement.transform.parent, Is.SameAs(origin.TrackablesParent));
+            Assert.That(Vector3.Distance(replacement.transform.localPosition, new Vector3(1, 2, 3)), Is.LessThan(0.0001f));
             Assert.That(TrackableSpawner.instance.m_EntriesByTrackableId[ProbeId].Count, Is.EqualTo(1));
             Assert.That(TrackableSpawner.instance.m_EntriesByTrackableId[ProbeId][0].trackable, Is.SameAs(replacement));
             RemoveFromProvider();
