@@ -2,10 +2,11 @@ Authored by GPT-6 at the request of @genereddick.
 - Co-authored by GPT-6. Simulation implementation.
 - Co-authored by GPT-6. Independent review.
 - Co-authored by GPT-6 (Codex).
+- Co-authored by Claude Fable 5.2. Frame-rate matching assignment.
 
 # FDT AR Foundation patches
 
-This fork starts from the upstream `6.7.1` tag, commit `611c919c5f1d61abb8d2859f49132d496693cb43`, in the public Unity package mirror. The package version is `6.7.1-fdt.1`. Keep the upstream license and copyright notices.
+This fork starts from the upstream `6.7.1` tag, commit `611c919c5f1d61abb8d2859f49132d496693cb43`, in the public Unity package mirror. The package version is `6.7.1-fdt.2`. Keep the upstream license and copyright notices.
 
 ## Persistent XR Simulation sessions
 
@@ -71,3 +72,13 @@ Run FdtTrackableRemovalTests in PlayMode. The synthetic provider reproduces the 
 The fix disposes the wrappers from the copied count to the old length. Copied wrappers are kept. It adds no allocation, collection or per-frame work.
 
 Run `FdtNoSwapchainStrategyTests` in PlayMode with a graphics device. It drives the strategy through descriptor counts 4, 2, 4 and 0, and checks that every dropped texture is destroyed once and every kept texture stays alive and keeps its identity. A Null graphics device ignores the test. The test does not measure native GPU memory or the ARKit provider's descriptor sequence on a device.
+
+## Frame-rate matching assigns only on a change
+
+While frame-rate matching is on, upstream `ARSession.Update` assigned `Application.targetFrameRate` and `QualitySettings.vSyncCount` on every frame. On iOS, each assignment makes the Unity player re-apply its display-link rate, even when the value is the same.
+
+One Scout device trace at 4K 24 fps on a 120 Hz panel shows the effect. With matching on, the rate re-application ran on every frame. The display link's own timestamps stayed exactly 5 refreshes apart, but every second callback arrived about one refresh (7.4 ms) late, so the frame loop woke at alternating intervals of 4 and 6 refreshes (33 ms and 50 ms). With matching off, the re-application did not run and no callback was late. The cause is inferred from this correlation in one trace. It is not proven by a controlled device test.
+
+The patch reads the current values and assigns only when they differ. `ARSession` still corrects the rate on the next frame if other code changes it, and still follows a change in the session's rate. `m_WasFrameRateSet` is set as before, so `OnDisable` restores the values cached in `OnEnable`. The patch adds two property reads per frame and no allocation.
+
+No automated test covers this patch. Setting a property to its current value has no effect that managed code can observe, and XR Simulation does not support frame-rate matching, so the path does not run without an ARKit device. Validate on a device: record a Scout Diagnostics Session at 4K 24 fps with **Sync ARKit FPS to Unity FPS** on. In `display-cadence-trace.csv`, the `callback_entry_s` gaps must be 5 refreshes and not alternate 4 and 6, and kind 3 rows must appear only when the rate changes. This check is not yet run.

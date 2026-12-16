@@ -399,8 +399,14 @@ namespace UnityEngine.XR.ARFoundation
             if (subsystem.matchFrameRateEnabled && m_MatchFrameRate)
             {
                 m_WasFrameRateSet = true;
-                Application.targetFrameRate = subsystem.frameRate;
-                QualitySettings.vSyncCount = 0;
+                // FDT patch: assign only on a change. On iOS each assignment makes the player re-apply its display-link
+                // rate, even when the value is the same. A device trace associates that per-frame re-application with
+                // every second display-link callback arriving one refresh late. See FDT_PATCHES.md.
+                var matchedFrameRate = subsystem.frameRate;
+                if (Application.targetFrameRate != matchedFrameRate)
+                    Application.targetFrameRate = matchedFrameRate;
+                if (QualitySettings.vSyncCount != 0)
+                    QualitySettings.vSyncCount = 0;
             }
 
             subsystem.Update(new XRSessionUpdateParams

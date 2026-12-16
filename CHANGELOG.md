@@ -8,6 +8,12 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [6.7.1-fdt.2] - 2026-12-15
+
+### Fixed
+
+- `ARSession` frame-rate matching now assigns `Application.targetFrameRate` and `QualitySettings.vSyncCount` only when the value changes, not on every frame. See `FDT_PATCHES.md`.
+
 ## [6.7.1-fdt.1] - 2026-12-02
 
 ### Fixed
